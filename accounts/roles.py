@@ -13,6 +13,8 @@ LIBRARIAN_PERMISSIONS = [
     'catalog.add_book',
     'catalog.change_book',
     'catalog.delete_book',
+    'catalog.view_loan',
+    'catalog.change_loan',
 ]
 
 
