@@ -107,6 +107,15 @@ class PublicBookPagesTests(TestCase):
         response = self.client.get(reverse('catalog:book_detail', args=[9999]))
         self.assertEqual(response.status_code, 404)
 
+    def test_list_is_ordered_by_title(self):
+        # With setUp's 'Pride and Prejudice', neither id order nor ISBN order
+        # is alphabetical, so this fails if the default ordering is lost.
+        make_book(isbn='9780306406157', title='Animal Farm', author='George Orwell')
+        make_book(isbn='9780000000002', title='Zorba the Greek', author='Nikos Kazantzakis')
+        response = self.client.get(reverse('catalog:book_list'))
+        titles = [book.title for book in response.context['book_list']]
+        self.assertEqual(titles, sorted(titles))
+
     def test_list_is_paginated(self):
         # objects.create() skips field validation, so placeholder ISBNs are fine here.
         for i in range(25):
@@ -204,7 +213,7 @@ class LibrarianBookManagementTests(TestCase):
             'isbn': book.isbn, 'title': '', 'author': 'Jane Austen', 'copies': 1,
         })
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '<h1>Edit book</h1>', html=True)
+        self.assertContains(response, '>Edit book</h1>')
 
     def test_librarian_can_delete_a_book(self):
         book = make_book()

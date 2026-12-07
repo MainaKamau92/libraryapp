@@ -87,6 +87,10 @@ class BorrowingRulesTests(TestCase):
         loan.returned_at = timezone.now()
         self.assertFalse(loan.is_overdue)
 
+    def test_availability_keeps_an_explicitly_cleared_ordering(self):
+        queryset = Book.objects.order_by().with_availability()
+        self.assertFalse(queryset.query.order_by)
+
     def test_availability_annotation(self):
         self.book.copies = 3
         self.book.save()
@@ -122,7 +126,7 @@ class BorrowAndReturnViewTests(TestCase):
         self.assertRedirects(response, self.book.get_absolute_url())
         self.assertContains(response, 'You borrowed')
         self.assertContains(response, 'You have this book')
-        self.assertContains(response, '0 of 1')
+        self.assertContains(response, 'All 1 on loan')
 
     def test_borrowing_unavailable_book_shows_error(self):
         borrow_book(self.book, make_visitor('first'))
@@ -184,7 +188,7 @@ class LibrarianLoanViewTests(TestCase):
         self.client.force_login(make_librarian())
         response = self.client.get(self.url)
         self.assertContains(response, self.book.title)
-        self.assertContains(response, '(overdue)')
+        self.assertContains(response, '>Overdue</span>')
 
     def test_librarian_checks_in_a_loan_and_returns_to_list(self):
         self.client.force_login(make_librarian())

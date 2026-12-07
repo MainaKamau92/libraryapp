@@ -1,45 +1,70 @@
 {% load static %}<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Library{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <a class="site-name" href="{% url 'home' %}">Library</a>
-      <nav>
-        <a href="{% url 'catalog:book_list' %}">Books</a>
-        {% block nav %}{% endblock %}
+<body class="flex min-h-full flex-col">
+  {% with section=request.resolver_match.url_name %}
+  <header class="border-b border-zinc-200 bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 sm:px-6">
+      <a href="{% url 'home' %}" class="text-base font-semibold tracking-tight no-underline">Library</a>
+
+      <nav class="flex flex-1 flex-wrap items-center gap-1 text-sm" aria-label="Main">
+        {% block nav %}
+          <a href="{% url 'catalog:book_list' %}"
+             class="rounded-md px-3 py-1.5 no-underline hover:bg-zinc-100 {% if section|slice:':5' == 'book_' %}bg-zinc-100 font-medium{% else %}text-zinc-600{% endif %}"
+             {% if section|slice:':5' == 'book_' %}aria-current="page"{% endif %}>Books</a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'catalog:my_loans' %}"
+               class="rounded-md px-3 py-1.5 no-underline hover:bg-zinc-100 {% if section == 'my_loans' %}bg-zinc-100 font-medium{% else %}text-zinc-600{% endif %}"
+               {% if section == 'my_loans' %}aria-current="page"{% endif %}>My loans</a>
+            {% if user.is_librarian and perms.catalog.view_loan %}
+              <a href="{% url 'catalog:loan_list' %}"
+                 class="rounded-md px-3 py-1.5 no-underline hover:bg-zinc-100 {% if section == 'loan_list' %}bg-zinc-100 font-medium{% else %}text-zinc-600{% endif %}"
+                 {% if section == 'loan_list' %}aria-current="page"{% endif %}>All loans</a>
+            {% endif %}
+            {% if user.is_staff %}
+              <a href="{% url 'admin:index' %}" class="rounded-md px-3 py-1.5 text-zinc-600 no-underline hover:bg-zinc-100">Admin</a>
+            {% endif %}
+          {% endif %}
+        {% endblock %}
+      </nav>
+
+      <div class="flex items-center gap-3 text-sm">
         {% if user.is_authenticated %}
-          <a href="{% url 'catalog:my_loans' %}">My loans</a>
-          {% if user.is_librarian and perms.catalog.view_loan %}<a href="{% url 'catalog:loan_list' %}">All loans</a>{% endif %}
-          {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-          <span class="muted">{{ user.get_username }}</span>
+          <span class="text-zinc-500">
+            {{ user.get_username }}{% if user.is_librarian %} <span class="badge badge-unavailable ml-1">Librarian</span>{% endif %}
+          </span>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
-            <button type="submit" class="link-button">Log out</button>
+            <button type="submit" class="btn btn-secondary py-1.5">Log out</button>
           </form>
         {% else %}
-          <a href="{% url 'login' %}">Log in</a>
-          <a href="{% url 'signup' %}">Sign up</a>
+          <a href="{% url 'login' %}" class="rounded-md px-3 py-1.5 text-zinc-600 no-underline hover:bg-zinc-100">Log in</a>
+          <a href="{% url 'signup' %}" class="btn btn-primary py-1.5">Sign up</a>
         {% endif %}
-      </nav>
+      </div>
     </div>
   </header>
+  {% endwith %}
 
-  <main class="container">
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
     {% if messages %}
-      <ul class="messages">
+      <div class="mb-6 space-y-2" role="status">
         {% for message in messages %}
-          <li class="message {{ message.tags }}">{{ message }}</li>
+          <div class="alert {% if message.level_tag == 'error' %}alert-error{% elif message.level_tag == 'success' %}alert-success{% else %}alert-info{% endif %}">{{ message }}</div>
         {% endfor %}
-      </ul>
+      </div>
     {% endif %}
 
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="border-t border-zinc-200 bg-white">
+    <div class="mx-auto max-w-5xl px-4 py-4 text-xs text-zinc-500 sm:px-6">Library catalogue</div>
+  </footer>
 </body>
 </html>

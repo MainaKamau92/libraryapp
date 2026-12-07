@@ -3,14 +3,20 @@
 {% block title %}{% if object %}Edit book{% else %}Add a book{% endif %} · Library{% endblock %}
 
 {% block content %}
-  <h1>{% if object %}Edit book{% else %}Add a book{% endif %}</h1>
+  <div class="mx-auto max-w-2xl">
+    <nav class="mb-6 text-sm" aria-label="Breadcrumb">
+      <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'catalog:book_list' %}{% endif %}" class="text-zinc-500 no-underline hover:text-zinc-900">← Back</a>
+    </nav>
 
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <div class="actions">
-      <button type="submit">Save</button>
-      <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'catalog:book_list' %}{% endif %}">Cancel</a>
-    </div>
-  </form>
+    <h1 class="mb-6">{% if object %}Edit book{% else %}Add a book{% endif %}</h1>
+
+    <form method="post" class="card form p-6">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <div class="flex justify-end gap-3 border-t border-zinc-100 pt-5">
+        <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'catalog:book_list' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
 {% endblock %}

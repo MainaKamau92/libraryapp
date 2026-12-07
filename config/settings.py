@@ -42,7 +42,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.forms',
     # Project apps
+    'core',
     'accounts',
     'catalog',
 ]
@@ -73,6 +75,8 @@ TEMPLATES = [
         },
     },
 ]
+
+FORM_RENDERER = 'core.forms.FormRenderer'
 
 WSGI_APPLICATION = 'config.wsgi.application'
 

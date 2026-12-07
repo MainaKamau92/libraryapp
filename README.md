@@ -1,6 +1,6 @@
 # Library
 
-A small library catalogue and lending app built with Django. It is a single, self-contained Django project: server-rendered pages, SQLite database, no JavaScript build step, no Docker. Everything runs from the terminal with Django's development server on the default port (8000).
+A small library catalogue and lending app built with Django. It is a single, self-contained Django project: server-rendered pages, SQLite database, no JavaScript framework, no Node.js, no Docker. Everything runs from the terminal with Django's development server on the default port (8000). Pages are styled with [Tailwind CSS](https://tailwindcss.com). The compiled stylesheet is committed, so you only need Tailwind if you change the styles (see [Styling](#styling-with-tailwind-css)).
 
 ## What it does
 
@@ -41,6 +41,8 @@ The loan length and limit are set in `config/settings.py` (`LIBRARY_LOAN_PERIOD_
 - Django 6.1, installed from `requirements.txt`. There are no other Python dependencies.
 
 You don't need Docker, Node.js or a separate database server. SQLite comes with Python.
+
+Changing the styles also needs the Tailwind CSS standalone CLI. A management command downloads it for you (see [Styling](#styling-with-tailwind-css)).
 
 ## Setting up on a new machine
 
@@ -195,6 +197,23 @@ python manage.py test accounts
 python manage.py test catalog.tests.test_loans
 ```
 
+## Styling with Tailwind CSS
+
+Templates use [Tailwind CSS](https://tailwindcss.com) utility classes, plus a few shared component classes (`btn`, `btn-primary`, `btn-secondary`, `card`, `input`, `badge`, `table`, `alert`, `form`) defined in `core/tailwind/input.css`.
+
+The compiled stylesheet, `static/css/site.css`, is committed to the repository, so the site is fully styled without any extra setup. Tailwind only includes the classes it finds in the templates and Python files, so you need to rebuild the stylesheet after adding classes that aren't used anywhere yet:
+
+```sh
+python manage.py tailwind build    # rebuild once
+python manage.py tailwind watch    # rebuild on every change; run it in a second terminal next to runserver
+```
+
+The first run downloads the [Tailwind standalone CLI](https://tailwindcss.com/blog/standalone-cli), a single executable that doesn't need Node.js. The command picks the version pinned in `core/management/commands/tailwind.py` for your platform (macOS or Linux on x64 or arm64, or Windows on x64). It checks the download against the release's published SHA-256 checksum and saves it in `.tailwind/`, which Git ignores. Later runs reuse that file.
+
+Commit the rebuilt `static/css/site.css` together with the template changes that needed it.
+
+Django forms rendered with `{{ form.as_div }}` inside an element with the `form` class are styled automatically. `core/forms.py` and `templates/forms/field.html` control the order of label, input, help text and errors.
+
 ## Configuration
 
 The settings work locally without any configuration. Outside local development, set these environment variables before starting the server:
@@ -227,8 +246,10 @@ catalog/         Books and loans
   mixins.py        Librarian-only access for views
   fixtures/        sample_books.json
   tests/           Tests for books, loans, ISBNs and roles
+core/            Home page, form rendering and the tailwind command
+  tailwind/        input.css: Tailwind source for the stylesheet
 templates/       All HTML templates
-static/css/      The single stylesheet
+static/css/      Compiled stylesheet (built by `manage.py tailwind`)
 ```
 
 ## Troubleshooting
@@ -236,6 +257,8 @@ static/css/      The single stylesheet
 **`python` isn't the libraryapp virtualenv.** Run `pyenv which python`. If it doesn't point to `~/.pyenv/versions/libraryapp/bin/python`, check that the pyenv lines from step 2 are at the end of your shell startup file, then open a new terminal. You can always call the virtualenv's Python directly: `~/.pyenv/versions/libraryapp/bin/python manage.py runserver`.
 
 **`pyenv: version 'libraryapp' is not installed`.** The virtualenv hasn't been created on this machine yet. Run step 3.
+
+**Pages show no styling (plain serif text, blue links).** The browser isn't getting `static/css/site.css`. Make sure you started `runserver` from the project folder and `DJANGO_DEBUG` isn't `0`, then hard-refresh the page.
 
 **Port 8000 is already in use.** Stop the other server, or run on another port: `python manage.py runserver 8001`.
 

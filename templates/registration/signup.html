@@ -3,13 +3,16 @@
 {% block title %}Sign up · Library{% endblock %}
 
 {% block content %}
-  <h1>Sign up</h1>
+  <div class="mx-auto max-w-md">
+    <h1 class="mb-1 text-center">Create an account</h1>
+    <p class="mb-6 text-center text-sm text-zinc-500">An account lets you borrow books and track your loans.</p>
 
-  <form method="post" action="{% url 'signup' %}">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <button type="submit">Create account</button>
-  </form>
+    <form method="post" action="{% url 'signup' %}" class="card form p-6">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button type="submit" class="btn btn-primary w-full">Create account</button>
+    </form>
 
-  <p class="muted">Already have an account? <a href="{% url 'login' %}">Log in</a>.</p>
+    <p class="mt-6 text-center text-sm text-zinc-500">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
 {% endblock %}

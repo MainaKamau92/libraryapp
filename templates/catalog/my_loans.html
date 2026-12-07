@@ -3,58 +3,76 @@
 {% block title %}My loans · Library{% endblock %}
 
 {% block content %}
-  <h1>My loans</h1>
+  <h1 class="mb-6">My loans</h1>
 
-  <h2>On loan</h2>
-  {% if active_loans %}
-    <table>
-      <thead>
-        <tr>
-          <th>Book</th>
-          <th>Borrowed</th>
-          <th>Due</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for loan in active_loans %}
-          <tr>
-            <td><a href="{{ loan.book.get_absolute_url }}">{{ loan.book.title }}</a></td>
-            <td>{{ loan.borrowed_at|date:"j M Y" }}</td>
-            <td>{{ loan.due_date|date:"j M Y" }}{% if loan.is_overdue %} <strong>(overdue)</strong>{% endif %}</td>
-            <td>
-              <form method="post" action="{% url 'catalog:loan_return' loan.pk %}" class="inline-form">
-                {% csrf_token %}
-                <button type="submit">Return</button>
-              </form>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <p class="muted">You have no books on loan. <a href="{% url 'catalog:book_list' %}">Browse the books</a>.</p>
-  {% endif %}
+  <section>
+    <h2 class="mb-3">On loan{% if active_loans %} <span class="font-normal text-zinc-500">({{ active_loans|length }})</span>{% endif %}</h2>
+    {% if active_loans %}
+      <div class="card overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Book</th>
+              <th scope="col" class="hidden sm:table-cell">Borrowed</th>
+              <th scope="col">Due</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for loan in active_loans %}
+              <tr>
+                <td>
+                  <a href="{{ loan.book.get_absolute_url }}" class="font-medium no-underline hover:underline">{{ loan.book.title }}</a>
+                  <div class="text-zinc-500">{{ loan.book.author }}</div>
+                </td>
+                <td class="hidden text-zinc-600 sm:table-cell">{{ loan.borrowed_at|date:"j M Y" }}</td>
+                <td>
+                  <span class="whitespace-nowrap">{{ loan.due_date|date:"j M Y" }}</span>
+                  {% if loan.is_overdue %}<span class="badge badge-overdue ml-1">Overdue</span>{% endif %}
+                </td>
+                <td class="text-right">
+                  <form method="post" action="{% url 'catalog:loan_return' loan.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary">Return</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="card px-6 py-10 text-center">
+        <p class="font-medium">You have no books on loan</p>
+        <p class="mt-1 text-sm text-zinc-500">Find something to read in the catalogue.</p>
+        <a href="{% url 'catalog:book_list' %}" class="btn btn-primary mt-4">Browse books</a>
+      </div>
+    {% endif %}
+  </section>
 
   {% if past_loans %}
-    <h2>Recently returned</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Book</th>
-          <th>Borrowed</th>
-          <th>Returned</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for loan in past_loans %}
-          <tr>
-            <td><a href="{{ loan.book.get_absolute_url }}">{{ loan.book.title }}</a></td>
-            <td>{{ loan.borrowed_at|date:"j M Y" }}</td>
-            <td>{{ loan.returned_at|date:"j M Y" }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <section class="mt-10">
+      <h2 class="mb-3">Recently returned</h2>
+      <div class="card overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Book</th>
+              <th scope="col">Borrowed</th>
+              <th scope="col">Returned</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for loan in past_loans %}
+              <tr>
+                <td><a href="{{ loan.book.get_absolute_url }}" class="no-underline hover:underline">{{ loan.book.title }}</a></td>
+                <td class="text-zinc-600">{{ loan.borrowed_at|date:"j M Y" }}</td>
+                <td class="text-zinc-600">{{ loan.returned_at|date:"j M Y" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
   {% endif %}
 {% endblock %}
