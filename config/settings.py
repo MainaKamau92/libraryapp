@@ -144,3 +144,9 @@ AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
+
+
+# Library rules
+
+LIBRARY_LOAN_PERIOD_DAYS = 14
+LIBRARY_MAX_ACTIVE_LOANS = 5
