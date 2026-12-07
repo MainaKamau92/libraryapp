@@ -11,6 +11,9 @@ db.sqlite3-journal
 /staticfiles/
 /media/
 
+# Tailwind standalone CLI (downloaded by `manage.py tailwind`)
+/.tailwind/
+
 # Environment
 .env
 .venv/

@@ -1,0 +1,178 @@
+/*
+ * Source for static/css/site.css. Rebuild after changing templates or this file:
+ *
+ *   python manage.py tailwind build    (or: tailwind watch)
+ *
+ * Only classes found in the folders listed below end up in the output.
+ */
+@import "tailwindcss" source(none);
+
+@source "../../templates";
+@source "../../accounts";
+@source "../../catalog";
+@source "../../core";
+
+/* ---------------------------------------------------------------- base */
+
+@layer base {
+  html {
+    @apply bg-zinc-50 text-zinc-900 antialiased;
+  }
+
+  a {
+    @apply text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-900;
+  }
+
+  h1 {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+
+  h2 {
+    @apply text-lg font-semibold;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-zinc-900;
+  }
+}
+
+/* ---------------------------------------------------------- components */
+
+@layer components {
+  /* Buttons */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium no-underline shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700;
+  }
+
+  .btn-secondary {
+    @apply border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100;
+  }
+
+  .btn-danger {
+    @apply border-red-700 bg-red-700 text-white hover:bg-red-800;
+  }
+
+  .btn-link {
+    @apply cursor-pointer border-0 bg-transparent p-0 text-sm text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 hover:decoration-zinc-900;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-lg border border-zinc-200 bg-white shadow-xs;
+  }
+
+  .muted {
+    @apply text-zinc-500;
+  }
+
+  .eyebrow {
+    @apply text-xs font-medium tracking-wide text-zinc-500 uppercase;
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+  }
+
+  .badge-available {
+    @apply bg-emerald-50 text-emerald-800 ring-emerald-200;
+  }
+
+  .badge-unavailable {
+    @apply bg-zinc-100 text-zinc-600 ring-zinc-200;
+  }
+
+  .badge-overdue {
+    @apply bg-red-50 text-red-700 ring-red-200;
+  }
+
+  /* Tables */
+  .table {
+    @apply w-full text-left text-sm;
+  }
+
+  .table th {
+    @apply border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-medium tracking-wide text-zinc-500 uppercase;
+  }
+
+  .table td {
+    @apply border-b border-zinc-100 px-4 py-3 align-middle;
+  }
+
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .table tbody tr:hover {
+    @apply bg-zinc-50;
+  }
+
+  /* Messages */
+  .alert,
+  .form .errorlist.nonfield {
+    @apply rounded-md border px-4 py-3 text-sm;
+  }
+
+  .alert-success {
+    @apply border-emerald-200 bg-emerald-50 text-emerald-900;
+  }
+
+  .alert-error,
+  .form .errorlist.nonfield {
+    @apply border-red-200 bg-red-50 text-red-900;
+  }
+
+  .alert-info {
+    @apply border-zinc-200 bg-white text-zinc-800;
+  }
+
+  /* Text inputs: .input on its own, or any text-like field inside a .form */
+  .input,
+  .form input[type="text"],
+  .form input[type="email"],
+  .form input[type="password"],
+  .form input[type="number"],
+  .form input[type="url"],
+  .form input[type="search"],
+  .form input[type="date"],
+  .form select,
+  .form textarea {
+    @apply block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm shadow-xs placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none;
+  }
+
+  /* Django-rendered forms ({{ form.as_div }} inside .form) */
+  .form {
+    @apply space-y-5;
+  }
+
+  .form label,
+  .form legend {
+    @apply mb-1.5 block text-sm font-medium text-zinc-800;
+  }
+
+  .form textarea {
+    @apply min-h-32;
+  }
+
+  .form input[aria-invalid="true"],
+  .form select[aria-invalid="true"],
+  .form textarea[aria-invalid="true"] {
+    @apply border-red-500 focus:border-red-600 focus:ring-red-600;
+  }
+
+  .form .helptext {
+    @apply mt-1.5 text-xs text-zinc-500;
+  }
+
+  .form .helptext ul {
+    @apply list-disc space-y-0.5 pl-4;
+  }
+
+  .form .errorlist {
+    @apply mt-1.5 space-y-0.5 text-sm text-red-700;
+  }
+}
