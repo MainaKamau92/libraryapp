@@ -52,20 +52,28 @@ class DownloadTests(SimpleTestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.bin_dir = Path(tmp.name)
-        self.name = tailwind.asset_name()
-        patcher = mock.patch.object(tailwind.Command, 'bin_dir', self.bin_dir)
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        # Use a fixed platform so these tests also run where Tailwind has no build.
+        self.name = 'tailwindcss-linux-x64'
+        for patcher in (
+            mock.patch.object(tailwind.Command, 'bin_dir', self.bin_dir),
+            mock.patch.object(tailwind, 'asset_name', return_value=self.name),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
-    def run_with_download(self, data, checksum):
+    def run_with_download(self, data, checksum, urlopen=None, run_side_effect=None):
         checksums = {**tailwind.CHECKSUMS, self.name: checksum}
+        urlopen = urlopen or mock.Mock(return_value=FakeResponse(data))
         with (
             mock.patch.object(tailwind, 'CHECKSUMS', checksums),
-            mock.patch.object(tailwind.urllib.request, 'urlopen', return_value=FakeResponse(data)),
-            mock.patch.object(tailwind.subprocess, 'run') as run,
+            mock.patch.object(tailwind.urllib.request, 'urlopen', urlopen),
+            mock.patch.object(tailwind.subprocess, 'run', side_effect=run_side_effect) as run,
         ):
             call_command('tailwind', 'build', stdout=io.StringIO())
         return run
+
+    def version_dir_contents(self):
+        return list((self.bin_dir / f'v{tailwind.TAILWIND_VERSION}').iterdir())
 
     def test_verified_download_is_installed_and_run(self):
         data = b'fake tailwind binary'
@@ -80,5 +88,31 @@ class DownloadTests(SimpleTestCase):
     def test_checksum_mismatch_is_rejected_and_discarded(self):
         with self.assertRaisesMessage(CommandError, 'Checksum mismatch'):
             self.run_with_download(b'tampered', '0' * 64)
-        version_dir = self.bin_dir / f'v{tailwind.TAILWIND_VERSION}'
-        self.assertEqual(list(version_dir.iterdir()), [])
+        self.assertEqual(self.version_dir_contents(), [])
+
+    def test_interrupted_download_leaves_no_partial_file(self):
+        class Interrupted(FakeResponse):
+            def read(self, size=-1):
+                raise KeyboardInterrupt
+
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_with_download(b'', '0' * 64, urlopen=mock.Mock(return_value=Interrupted(b'x')))
+        self.assertEqual(self.version_dir_contents(), [])
+
+    def test_failed_download_is_reported_and_cleaned_up(self):
+        import http.client
+
+        class Broken(FakeResponse):
+            def read(self, size=-1):
+                raise http.client.IncompleteRead(b'partial')
+
+        with self.assertRaisesMessage(CommandError, 'Could not download'):
+            self.run_with_download(b'', '0' * 64, urlopen=mock.Mock(return_value=Broken(b'x')))
+        self.assertEqual(self.version_dir_contents(), [])
+
+    def test_binary_that_cannot_start_gives_a_clear_error(self):
+        data = b'fake tailwind binary'
+        with self.assertRaisesMessage(CommandError, 'Could not run'):
+            self.run_with_download(
+                data, hashlib.sha256(data).hexdigest(), run_side_effect=FileNotFoundError(2, 'No such file')
+            )

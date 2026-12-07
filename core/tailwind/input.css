@@ -11,6 +11,7 @@
 @source "../../accounts";
 @source "../../catalog";
 @source "../../core";
+@source not "../../*/tests";
 
 /* ---------------------------------------------------------------- base */
 

@@ -91,6 +91,11 @@ class Command(BaseCommand):
             pass
         except subprocess.CalledProcessError as error:
             raise CommandError(f'Tailwind exited with status {error.returncode}.')
+        except OSError as error:
+            raise CommandError(
+                f'Could not run {executable}: {error}. The standalone build needs a '
+                'glibc-based Linux (not Alpine/musl) and a filesystem that allows executables.'
+            )
 
     def ensure_executable(self):
         name = asset_name()
@@ -102,14 +107,17 @@ class Command(BaseCommand):
         self.stdout.write(f'Downloading Tailwind CSS v{TAILWIND_VERSION} ({name})...')
         executable.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=executable.parent, delete=False) as tmp:
+            tmp_path = executable.parent / tmp.name
             try:
                 self.download(url, tmp)
-            except OSError as error:
+            except BaseException as error:
+                # Never leave a partial download behind, even on Ctrl+C.
                 tmp.close()
-                (executable.parent / tmp.name).unlink(missing_ok=True)
-                raise CommandError(f'Could not download {url}: {error}')
+                tmp_path.unlink(missing_ok=True)
+                if isinstance(error, Exception):
+                    raise CommandError(f'Could not download {url}: {error}') from error
+                raise
 
-        tmp_path = executable.parent / tmp.name
         actual = sha256(tmp_path)
         if actual != CHECKSUMS[name]:
             tmp_path.unlink()
