@@ -19,8 +19,8 @@ class BookQuerySet(models.QuerySet):
             on_loan=Count('loans', filter=Q(loans__returned_at__isnull=True)),
         ).annotate(available=F('copies') - F('on_loan'))
         # Django drops Meta.ordering from GROUP BY queries, so restore it
-        # unless the caller has already chosen an order.
-        if not queryset.query.order_by:
+        # unless the caller has chosen an order or cleared it with order_by().
+        if not queryset.query.order_by and queryset.query.default_ordering:
             queryset = queryset.order_by(*self.model._meta.ordering)
         return queryset
 

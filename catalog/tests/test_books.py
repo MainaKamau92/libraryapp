@@ -108,6 +108,8 @@ class PublicBookPagesTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_list_is_ordered_by_title(self):
+        # With setUp's 'Pride and Prejudice', neither id order nor ISBN order
+        # is alphabetical, so this fails if the default ordering is lost.
         make_book(isbn='9780306406157', title='Animal Farm', author='George Orwell')
         make_book(isbn='9780000000002', title='Zorba the Greek', author='Nikos Kazantzakis')
         response = self.client.get(reverse('catalog:book_list'))

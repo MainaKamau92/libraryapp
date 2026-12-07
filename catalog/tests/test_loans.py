@@ -87,6 +87,10 @@ class BorrowingRulesTests(TestCase):
         loan.returned_at = timezone.now()
         self.assertFalse(loan.is_overdue)
 
+    def test_availability_keeps_an_explicitly_cleared_ordering(self):
+        queryset = Book.objects.order_by().with_availability()
+        self.assertFalse(queryset.query.order_by)
+
     def test_availability_annotation(self):
         self.book.copies = 3
         self.book.save()
