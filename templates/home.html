@@ -11,8 +11,6 @@
       <a href="{% url 'catalog:book_list' %}" class="btn btn-primary">Browse books</a>
       {% if user.is_authenticated %}
         <a href="{% url 'catalog:my_loans' %}" class="btn btn-secondary">My loans</a>
-      {% else %}
-        <a href="{% url 'signup' %}" class="btn btn-secondary">Create an account</a>
       {% endif %}
     </div>
   </section>
