@@ -124,21 +124,25 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### 6. Create the database
+### 6. Set up the database
+
+The repository includes a ready-made SQLite database, `db.sqlite3`. It holds **500 sample books** and the **Librarians** group with its permissions, but no user accounts. Bring it up to date with any newer migrations:
 
 ```sh
 python manage.py migrate
 ```
 
-This creates `db.sqlite3` in the project folder. It also creates the **Librarians** group with its permissions.
+The sample books are real editions: titles, publishers, years and ISBNs come from [Open Library](https://openlibrary.org), and the short descriptions were written for this project. Many works appear in several editions with the same or similar titles, for example *The Odyssey* in six editions and *1984* alongside *Nineteen Eighty-Four*. Each book's publication year is the year of that edition.
 
-Optionally, load some sample books:
+The same books are also in a fixture. Load it to restore the sample data, for example into a fresh database:
 
 ```sh
 python manage.py loaddata sample_books
 ```
 
 This is safe to run more than once. It matches the sample books by ISBN and doesn't touch other books.
+
+Because `db.sqlite3` is tracked by Git, anything you do in the app (sign-ups, loans, edits) shows up as a change to it. Commit those changes only if you mean to share them, and don't commit a database that contains real accounts.
 
 ### 7. Create a superuser and a librarian
 
@@ -244,10 +248,11 @@ catalog/         Books and loans
   validators.py    ISBN checking and normalisation
   services.py      Borrowing and return rules
   mixins.py        Librarian-only access for views
-  fixtures/        sample_books.json
+  fixtures/        sample_books.json (the 500 sample books)
   tests/           Tests for books, loans, ISBNs and roles
 core/            Home page, form rendering and the tailwind command
   tailwind/        input.css: Tailwind source for the stylesheet
+db.sqlite3       SQLite database with the sample books (committed)
 templates/       All HTML templates
 static/css/      Compiled stylesheet (built by `manage.py tailwind`)
 ```
@@ -262,6 +267,8 @@ static/css/      Compiled stylesheet (built by `manage.py tailwind`)
 
 **Port 8000 is already in use.** Stop the other server, or run on another port: `python manage.py runserver 8001`.
 
-**Start again with an empty database.** Stop the server, delete `db.sqlite3`, and run `python manage.py migrate` again. You will need to recreate your users.
+**Go back to the committed sample database.** Stop the server and run `git checkout -- db.sqlite3`. This discards local users, loans and edits.
+
+**Start again with an empty database.** Stop the server, delete `db.sqlite3`, and run `python manage.py migrate` again. Add `python manage.py loaddata sample_books` for the sample books. You will need to recreate your users.
 
 **VS Code.** `.vscode/settings.json` tells the Python extension to use pyenv environments. If VS Code picks the wrong interpreter, use *Python: Select Interpreter* and choose `libraryapp`.
