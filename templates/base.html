@@ -12,6 +12,17 @@
       <a class="site-name" href="{% url 'home' %}">Library</a>
       <nav>
         {% block nav %}{% endblock %}
+        {% if user.is_authenticated %}
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+          <span class="muted">{{ user.get_username }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="link-button">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+          <a href="{% url 'signup' %}">Sign up</a>
+        {% endif %}
       </nav>
     </div>
   </header>
