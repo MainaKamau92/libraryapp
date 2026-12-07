@@ -15,7 +15,8 @@ User = get_user_model()
 
 
 def make_visitor(username='visitor'):
-    return User.objects.create_user(username, password='pw-12345-abc')
+    # No password: tests use force_login, and skipping hashing keeps them fast.
+    return User.objects.create_user(username)
 
 
 class BorrowingRulesTests(TestCase):
@@ -218,3 +219,75 @@ class LibrarianLoanViewTests(TestCase):
         )
         self.assertFalse(form.is_valid())
         self.assertIn('copies', form.errors)
+
+
+class LoanListPaginationTests(TestCase):
+    @override_settings(LIBRARY_MAX_ACTIVE_LOANS=100)
+    def test_checking_in_last_loan_on_last_page_does_not_404(self):
+        book = make_book(copies=60)
+        for i in range(51):
+            borrow_book(book, make_visitor(f'visitor{i}'))
+        last = Loan.objects.active().order_by('-due_date', '-pk').first()
+        self.client.force_login(make_librarian())
+        url = reverse('catalog:loan_list') + '?page=2'
+        response = self.client.post(
+            reverse('catalog:loan_return', args=[last.pk]), {'next': url}, follow=True
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['page_obj'].number, 1)
+
+
+class AdminGuardTests(TestCase):
+    def setUp(self):
+        self.superuser = User.objects.create_superuser('root', password='pw-12345-abc')
+        self.client.force_login(self.superuser)
+        self.visitor = make_visitor()
+        self.book = make_book(copies=1)
+        self.loan = borrow_book(self.book, self.visitor)
+
+    def test_book_with_active_loans_cannot_be_deleted_in_admin(self):
+        url = reverse('admin:catalog_book_delete', args=[self.book.pk])
+        self.assertEqual(self.client.post(url, {'post': 'yes'}).status_code, 403)
+        self.assertTrue(Book.objects.filter(pk=self.book.pk).exists())
+
+    def test_book_bulk_delete_action_is_disabled(self):
+        response = self.client.get(reverse('admin:catalog_book_changelist'))
+        self.assertNotContains(response, 'delete_selected')
+
+    def test_loans_are_read_only_in_admin(self):
+        url = reverse('admin:catalog_loan_change', args=[self.loan.pk])
+        self.client.post(url, {'returned_at_0': '', 'due_date': '2000-01-01'})
+        self.loan.refresh_from_db()
+        self.assertNotEqual(str(self.loan.due_date), '2000-01-01')
+        self.assertEqual(self.client.get(reverse('admin:catalog_loan_add')).status_code, 403)
+
+    def test_user_with_active_loans_cannot_be_deleted_in_admin(self):
+        url = reverse('admin:accounts_user_delete', args=[self.visitor.pk])
+        self.assertEqual(self.client.post(url, {'post': 'yes'}).status_code, 403)
+        self.assertTrue(User.objects.filter(pk=self.visitor.pk).exists())
+
+    def test_active_loan_cannot_be_deleted_in_admin(self):
+        url = reverse('admin:catalog_loan_delete', args=[self.loan.pk])
+        self.assertEqual(self.client.post(url, {'post': 'yes'}).status_code, 403)
+        self.assertTrue(Loan.objects.filter(pk=self.loan.pk).exists())
+
+    def test_user_without_active_loans_can_be_deleted_in_admin(self):
+        return_loan(self.loan, self.visitor)
+        url = reverse('admin:accounts_user_delete', args=[self.visitor.pk])
+        self.client.post(url, {'post': 'yes'})
+        self.assertFalse(User.objects.filter(pk=self.visitor.pk).exists())
+
+
+class BookUpdateCopiesTests(TestCase):
+    def test_update_view_rejects_copies_below_loans(self):
+        book = make_book(copies=2)
+        borrow_book(book, make_visitor('a'))
+        borrow_book(book, make_visitor('b'))
+        self.client.force_login(make_librarian())
+        response = self.client.post(reverse('catalog:book_update', args=[book.pk]), {
+            'isbn': book.isbn, 'title': book.title, 'author': book.author, 'copies': 1,
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'copies are on loan')
+        book.refresh_from_db()
+        self.assertEqual(book.copies, 2)

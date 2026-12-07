@@ -24,7 +24,8 @@ def make_book(**overrides):
 
 
 def make_librarian(username='librarian'):
-    user = User.objects.create_user(username, password='pw-12345-abc', is_staff=True)
+    # No password: tests use force_login, and skipping hashing keeps them fast.
+    user = User.objects.create_user(username, is_staff=True)
     user.groups.add(Group.objects.get(name=LIBRARIANS_GROUP))
     return user
 
@@ -115,7 +116,7 @@ class PublicBookPagesTests(TestCase):
         self.assertEqual(len(response.context['book_list']), 20)
 
     def test_visitors_do_not_see_librarian_actions(self):
-        visitor = User.objects.create_user('visitor', password='pw-12345-abc')
+        visitor = User.objects.create_user('visitor')
         self.client.force_login(visitor)
         list_response = self.client.get(reverse('catalog:book_list'))
         self.assertNotContains(list_response, reverse('catalog:book_create'))
@@ -140,7 +141,7 @@ class BookManagementPermissionTests(TestCase):
                 self.assertRedirects(response, f"{reverse('login')}?next={url}")
 
     def test_visitors_are_forbidden(self):
-        self.client.force_login(User.objects.create_user('visitor', password='pw-12345-abc'))
+        self.client.force_login(User.objects.create_user('visitor'))
         for url in self.management_urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 403)
@@ -148,7 +149,7 @@ class BookManagementPermissionTests(TestCase):
         self.assertTrue(Book.objects.filter(pk=self.book.pk).exists())
 
     def test_librarians_group_without_staff_status_is_forbidden(self):
-        former = User.objects.create_user('former', password='pw-12345-abc')
+        former = User.objects.create_user('former')
         former.groups.add(Group.objects.get(name=LIBRARIANS_GROUP))
         self.client.force_login(former)
         for url in self.management_urls:
