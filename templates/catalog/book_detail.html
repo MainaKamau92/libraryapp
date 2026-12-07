@@ -25,7 +25,7 @@
     <p class="muted">No description.</p>
   {% endif %}
 
-  {% if perms.catalog.change_book or perms.catalog.delete_book %}
+  {% if user.is_librarian %}
     <div class="actions">
       {% if perms.catalog.change_book %}
         <a class="button" href="{% url 'catalog:book_update' book.pk %}">Edit</a>

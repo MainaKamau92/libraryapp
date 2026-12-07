@@ -5,7 +5,7 @@
 {% block content %}
   <h1>Books</h1>
 
-  {% if perms.catalog.add_book %}
+  {% if user.is_librarian and perms.catalog.add_book %}
     <div class="actions">
       <a class="button" href="{% url 'catalog:book_create' %}">Add a book</a>
     </div>

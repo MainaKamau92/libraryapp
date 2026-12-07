@@ -1,9 +1,9 @@
-from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from .forms import BookForm
+from .mixins import LibrarianRequiredMixin
 from .models import Book
 
 
@@ -16,21 +16,21 @@ class BookDetailView(DetailView):
     model = Book
 
 
-class BookCreateView(PermissionRequiredMixin, SuccessMessageMixin, CreateView):
+class BookCreateView(LibrarianRequiredMixin, SuccessMessageMixin, CreateView):
     model = Book
     form_class = BookForm
     permission_required = 'catalog.add_book'
     success_message = '"%(title)s" was added to the catalogue.'
 
 
-class BookUpdateView(PermissionRequiredMixin, SuccessMessageMixin, UpdateView):
+class BookUpdateView(LibrarianRequiredMixin, SuccessMessageMixin, UpdateView):
     model = Book
     form_class = BookForm
     permission_required = 'catalog.change_book'
     success_message = '"%(title)s" was updated.'
 
 
-class BookDeleteView(PermissionRequiredMixin, SuccessMessageMixin, DeleteView):
+class BookDeleteView(LibrarianRequiredMixin, SuccessMessageMixin, DeleteView):
     model = Book
     permission_required = 'catalog.delete_book'
     success_url = reverse_lazy('catalog:book_list')
