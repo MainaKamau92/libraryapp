@@ -61,7 +61,7 @@
         </dl>
       </div>
 
-      {% if user.is_librarian %}
+      {% if user.is_librarian %}{% if perms.catalog.change_book or perms.catalog.delete_book %}
         <div class="card p-5">
           <p class="eyebrow mb-3">Librarian</p>
           <div class="flex gap-2">
@@ -73,7 +73,7 @@
             {% endif %}
           </div>
         </div>
-      {% endif %}
+      {% endif %}{% endif %}
     </aside>
   </div>
 {% endblock %}
