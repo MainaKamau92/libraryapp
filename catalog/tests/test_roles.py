@@ -1,0 +1,61 @@
+from io import StringIO
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, Permission
+from django.core.management import CommandError, call_command
+from django.test import TestCase
+
+from accounts.roles import LIBRARIAN_PERMISSIONS, LIBRARIANS_GROUP, sync_librarians_group
+from catalog.models import Book
+from catalog.validators import is_valid_isbn13
+
+User = get_user_model()
+
+
+class LibrariansGroupTests(TestCase):
+    def test_group_is_created_by_migrate_with_book_permissions(self):
+        group = Group.objects.get(name=LIBRARIANS_GROUP)
+        codenames = {f'{p.content_type.app_label}.{p.codename}' for p in group.permissions.all()}
+        self.assertTrue(set(LIBRARIAN_PERMISSIONS) <= codenames)
+
+    def test_sync_is_idempotent_and_keeps_extra_permissions(self):
+        group = Group.objects.get(name=LIBRARIANS_GROUP)
+        extra = Permission.objects.get(codename='view_user')
+        group.permissions.add(extra)
+        sync_librarians_group()
+        sync_librarians_group()
+        self.assertEqual(Group.objects.filter(name=LIBRARIANS_GROUP).count(), 1)
+        self.assertIn(extra, group.permissions.all())
+
+
+class MakeLibrarianCommandTests(TestCase):
+    def test_grants_librarian_role(self):
+        user = User.objects.create_user('alice', password='pw-12345-abc')
+        call_command('make_librarian', 'alice', stdout=StringIO())
+        user = User.objects.get(pk=user.pk)
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_librarian)
+        self.assertTrue(user.has_perm('catalog.add_book'))
+
+    def test_removes_librarian_role(self):
+        User.objects.create_user('alice', password='pw-12345-abc')
+        call_command('make_librarian', 'alice', stdout=StringIO())
+        call_command('make_librarian', 'alice', '--remove', stdout=StringIO())
+        user = User.objects.get(username='alice')
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_librarian)
+        self.assertFalse(user.has_perm('catalog.add_book'))
+
+    def test_unknown_user(self):
+        with self.assertRaises(CommandError):
+            call_command('make_librarian', 'nobody', stdout=StringIO())
+
+
+class SampleDataTests(TestCase):
+    fixtures = ['sample_books']
+
+    def test_sample_books_load_with_valid_isbns(self):
+        self.assertGreater(Book.objects.count(), 10)
+        for book in Book.objects.all():
+            with self.subTest(book=book.title):
+                self.assertTrue(is_valid_isbn13(book.isbn))
