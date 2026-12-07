@@ -25,14 +25,31 @@ class Command(BaseCommand):
         group = sync_librarians_group()
 
         if remove:
-            user.groups.remove(group)
-            if not user.is_superuser:
-                user.is_staff = False
-                user.save(update_fields=['is_staff'])
-            self.stdout.write(self.style.SUCCESS(f'{username} is no longer a librarian.'))
+            self.remove_role(user, group)
+        else:
+            user.is_staff = True
+            user.save(update_fields=['is_staff'])
+            user.groups.add(group)
+            self.stdout.write(self.style.SUCCESS(f'{username} is now a librarian.'))
+
+    def remove_role(self, user, group):
+        user.groups.remove(group)
+        username = user.get_username()
+
+        # Only take away staff status if the librarian role was the user's only
+        # reason to have it; otherwise leave other admin access alone.
+        has_other_access = (
+            user.is_superuser
+            or user.groups.exists()
+            or user.user_permissions.exists()
+        )
+        if has_other_access:
+            self.stdout.write(self.style.SUCCESS(
+                f'{username} is no longer a librarian. Staff status was kept because '
+                'they have other groups or permissions.'
+            ))
             return
 
-        user.is_staff = True
+        user.is_staff = False
         user.save(update_fields=['is_staff'])
-        user.groups.add(group)
-        self.stdout.write(self.style.SUCCESS(f'{username} is now a librarian.'))
+        self.stdout.write(self.style.SUCCESS(f'{username} is no longer a librarian.'))
