@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Books · Library{% endblock %}
+
+{% block content %}
+  <h1>Books</h1>
+
+  {% if perms.catalog.add_book %}
+    <div class="actions">
+      <a class="button" href="{% url 'catalog:book_create' %}">Add a book</a>
+    </div>
+  {% endif %}
+
+  {% if book_list %}
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Year</th>
+          <th>ISBN</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in book_list %}
+          <tr>
+            <td><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.publication_year|default:"" }}</td>
+            <td>{{ book.isbn }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% include "includes/pagination.html" %}
+  {% else %}
+    <p class="muted">There are no books in the catalogue yet.</p>
+  {% endif %}
+{% endblock %}

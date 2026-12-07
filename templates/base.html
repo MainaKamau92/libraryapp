@@ -11,6 +11,7 @@
     <div class="container">
       <a class="site-name" href="{% url 'home' %}">Library</a>
       <nav>
+        <a href="{% url 'catalog:book_list' %}">Books</a>
         {% block nav %}{% endblock %}
         {% if user.is_authenticated %}
           {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}

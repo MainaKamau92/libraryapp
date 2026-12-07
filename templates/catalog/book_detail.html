@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} · Library{% endblock %}
+
+{% block content %}
+  <p class="muted"><a href="{% url 'catalog:book_list' %}">Books</a></p>
+
+  <h1>{{ book.title }}</h1>
+
+  <table class="details">
+    <tbody>
+      <tr><th>Author</th><td>{{ book.author }}</td></tr>
+      <tr><th>ISBN</th><td>{{ book.isbn }}</td></tr>
+      {% if book.publication_year %}
+        <tr><th>Published</th><td>{{ book.publication_year }}</td></tr>
+      {% endif %}
+      <tr><th>Copies held</th><td>{{ book.copies }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Description</h2>
+  {% if book.description %}
+    {{ book.description|linebreaks }}
+  {% else %}
+    <p class="muted">No description.</p>
+  {% endif %}
+
+  {% if perms.catalog.change_book or perms.catalog.delete_book %}
+    <div class="actions">
+      {% if perms.catalog.change_book %}
+        <a class="button" href="{% url 'catalog:book_update' book.pk %}">Edit</a>
+      {% endif %}
+      {% if perms.catalog.delete_book %}
+        <a href="{% url 'catalog:book_delete' book.pk %}">Delete</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}
