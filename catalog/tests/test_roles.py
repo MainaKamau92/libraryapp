@@ -46,6 +46,15 @@ class MakeLibrarianCommandTests(TestCase):
         self.assertFalse(user.is_librarian)
         self.assertFalse(user.has_perm('catalog.add_book'))
 
+    def test_remove_keeps_staff_status_granted_for_other_reasons(self):
+        user = User.objects.create_user('bob', password='pw-12345-abc')
+        user.groups.add(Group.objects.create(name='User managers'))
+        call_command('make_librarian', 'bob', stdout=StringIO())
+        call_command('make_librarian', 'bob', '--remove', stdout=StringIO())
+        user = User.objects.get(pk=user.pk)
+        self.assertTrue(user.is_staff)
+        self.assertFalse(user.is_librarian)
+
     def test_unknown_user(self):
         with self.assertRaises(CommandError):
             call_command('make_librarian', 'nobody', stdout=StringIO())
@@ -59,3 +68,18 @@ class SampleDataTests(TestCase):
         for book in Book.objects.all():
             with self.subTest(book=book.title):
                 self.assertTrue(is_valid_isbn13(book.isbn))
+
+
+class SampleDataReloadTests(TestCase):
+    def test_loading_twice_does_not_duplicate(self):
+        call_command('loaddata', 'sample_books', verbosity=0)
+        count = Book.objects.count()
+        call_command('loaddata', 'sample_books', verbosity=0)
+        self.assertEqual(Book.objects.count(), count)
+
+    def test_loading_does_not_overwrite_existing_books(self):
+        existing = Book.objects.create(isbn='9780306406157', title='Existing book', author='Someone')
+        call_command('loaddata', 'sample_books', verbosity=0)
+        existing.refresh_from_db()
+        self.assertEqual(existing.title, 'Existing book')
+        self.assertEqual(existing.isbn, '9780306406157')

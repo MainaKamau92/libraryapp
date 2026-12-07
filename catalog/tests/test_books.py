@@ -74,6 +74,13 @@ class BookFormTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('copies', form.errors)
 
+    def test_publication_year_must_be_plausible(self):
+        for year in (0, 20255):
+            with self.subTest(year=year):
+                form = BookForm(data=self.form_data(publication_year=year))
+                self.assertFalse(form.is_valid())
+                self.assertIn('publication_year', form.errors)
+
     def test_editing_a_book_keeps_its_isbn_valid(self):
         book = make_book()
         form = BookForm(data=self.form_data(title='Pride & Prejudice'), instance=book)
@@ -140,6 +147,17 @@ class BookManagementPermissionTests(TestCase):
                 self.assertEqual(self.client.post(url, {}).status_code, 403)
         self.assertTrue(Book.objects.filter(pk=self.book.pk).exists())
 
+    def test_librarians_group_without_staff_status_is_forbidden(self):
+        former = User.objects.create_user('former', password='pw-12345-abc')
+        former.groups.add(Group.objects.get(name=LIBRARIANS_GROUP))
+        self.client.force_login(former)
+        for url in self.management_urls:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.post(url, {}).status_code, 403)
+        self.assertTrue(Book.objects.filter(pk=self.book.pk).exists())
+        detail_response = self.client.get(self.book.get_absolute_url())
+        self.assertNotContains(detail_response, reverse('catalog:book_update', args=[self.book.pk]))
+
     def test_librarian_sees_management_links(self):
         self.client.force_login(make_librarian())
         response = self.client.get(self.book.get_absolute_url())
@@ -178,6 +196,14 @@ class LibrarianBookManagementTests(TestCase):
         book.refresh_from_db()
         self.assertEqual(book.copies, 4)
         self.assertEqual(book.description, 'Updated description.')
+
+    def test_failed_edit_does_not_echo_rejected_title_in_heading(self):
+        book = make_book()
+        response = self.client.post(reverse('catalog:book_update', args=[book.pk]), {
+            'isbn': book.isbn, 'title': '', 'author': 'Jane Austen', 'copies': 1,
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<h1>Edit book</h1>', html=True)
 
     def test_librarian_can_delete_a_book(self):
         book = make_book()
