@@ -20,3 +20,13 @@ class BookForm(forms.ModelForm):
 
     def clean_isbn(self):
         return to_isbn13(self.cleaned_data['isbn'])
+
+    def clean_copies(self):
+        copies = self.cleaned_data['copies']
+        if self.instance.pk:
+            on_loan = self.instance.copies_on_loan()
+            if copies is not None and copies < on_loan:
+                raise forms.ValidationError(
+                    f'{on_loan} copies are on loan, so the library must hold at least {on_loan}.'
+                )
+        return copies

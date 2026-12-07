@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}My loans · Library{% endblock %}
+
+{% block content %}
+  <h1>My loans</h1>
+
+  <h2>On loan</h2>
+  {% if active_loans %}
+    <table>
+      <thead>
+        <tr>
+          <th>Book</th>
+          <th>Borrowed</th>
+          <th>Due</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for loan in active_loans %}
+          <tr>
+            <td><a href="{{ loan.book.get_absolute_url }}">{{ loan.book.title }}</a></td>
+            <td>{{ loan.borrowed_at|date:"j M Y" }}</td>
+            <td>{{ loan.due_date|date:"j M Y" }}{% if loan.is_overdue %} <strong>(overdue)</strong>{% endif %}</td>
+            <td>
+              <form method="post" action="{% url 'catalog:loan_return' loan.pk %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit">Return</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">You have no books on loan. <a href="{% url 'catalog:book_list' %}">Browse the books</a>.</p>
+  {% endif %}
+
+  {% if past_loans %}
+    <h2>Recently returned</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Book</th>
+          <th>Borrowed</th>
+          <th>Returned</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for loan in past_loans %}
+          <tr>
+            <td><a href="{{ loan.book.get_absolute_url }}">{{ loan.book.title }}</a></td>
+            <td>{{ loan.borrowed_at|date:"j M Y" }}</td>
+            <td>{{ loan.returned_at|date:"j M Y" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endblock %}
