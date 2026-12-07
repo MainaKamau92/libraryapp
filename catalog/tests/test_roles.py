@@ -64,10 +64,17 @@ class SampleDataTests(TestCase):
     fixtures = ['sample_books']
 
     def test_sample_books_load_with_valid_isbns(self):
-        self.assertGreater(Book.objects.count(), 10)
+        self.assertEqual(Book.objects.count(), 500)
         for book in Book.objects.all():
             with self.subTest(book=book.title):
                 self.assertTrue(is_valid_isbn13(book.isbn))
+
+
+    def test_sample_books_include_several_editions_of_the_same_title(self):
+        from django.db.models import Count
+
+        repeated = Book.objects.values('title').annotate(n=Count('pk')).filter(n__gt=1)
+        self.assertGreater(repeated.count(), 10)
 
 
 class SampleDataReloadTests(TestCase):

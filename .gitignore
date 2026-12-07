@@ -5,8 +5,7 @@ CLAUDE.local.md
 __pycache__/
 *.py[cod]
 
-# Django
-db.sqlite3
+# Django (db.sqlite3 itself is committed with the sample data)
 db.sqlite3-journal
 /staticfiles/
 /media/
