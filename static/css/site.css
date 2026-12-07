@@ -207,3 +207,16 @@ button:hover,
   gap: 1rem;
   margin: 1rem 0 2rem;
 }
+
+/* Key/value tables (book details) */
+
+table.details {
+  width: auto;
+}
+
+table.details th {
+  font-weight: normal;
+  color: #666;
+  padding-right: 2rem;
+  border-bottom-color: #e5e5e5;
+}
