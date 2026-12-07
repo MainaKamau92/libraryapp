@@ -1,7 +1,6 @@
 [
   {
     "model": "catalog.book",
-    "pk": 1,
     "fields": {
       "isbn": "9780060935467",
       "title": "To Kill a Mockingbird",
@@ -15,7 +14,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 2,
     "fields": {
       "isbn": "9780451524935",
       "title": "1984",
@@ -29,7 +27,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 3,
     "fields": {
       "isbn": "9780141439471",
       "title": "Frankenstein",
@@ -43,7 +40,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 4,
     "fields": {
       "isbn": "9780141439518",
       "title": "Pride and Prejudice",
@@ -57,7 +53,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 5,
     "fields": {
       "isbn": "9780141441146",
       "title": "Jane Eyre",
@@ -71,7 +66,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 6,
     "fields": {
       "isbn": "9780141439556",
       "title": "Wuthering Heights",
@@ -85,7 +79,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 7,
     "fields": {
       "isbn": "9780141439563",
       "title": "Great Expectations",
@@ -99,7 +92,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 8,
     "fields": {
       "isbn": "9780142437247",
       "title": "Moby-Dick",
@@ -113,7 +105,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 9,
     "fields": {
       "isbn": "9780141439846",
       "title": "Dracula",
@@ -127,7 +118,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 10,
     "fields": {
       "isbn": "9780140268867",
       "title": "The Odyssey",
@@ -141,7 +131,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 11,
     "fields": {
       "isbn": "9780385474542",
       "title": "Things Fall Apart",
@@ -155,7 +144,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 12,
     "fields": {
       "isbn": "9780743273565",
       "title": "The Great Gatsby",
@@ -169,7 +157,6 @@
   },
   {
     "model": "catalog.book",
-    "pk": 13,
     "fields": {
       "isbn": "9780143039433",
       "title": "The Grapes of Wrath",

@@ -1,8 +1,18 @@
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 from .validators import validate_isbn13
+
+
+def next_year():
+    return timezone.now().year + 1
+
+
+class BookManager(models.Manager):
+    def get_by_natural_key(self, isbn):
+        return self.get(isbn=isbn)
 
 
 class Book(models.Model):
@@ -16,7 +26,11 @@ class Book(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     author = models.CharField(max_length=255)
-    publication_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    publication_year = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(next_year)],
+    )
     copies = models.PositiveSmallIntegerField(
         default=1,
         validators=[MinValueValidator(1)],
@@ -25,11 +39,16 @@ class Book(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    objects = BookManager()
+
     class Meta:
         ordering = ['title', 'pk']
 
     def __str__(self):
         return self.title
+
+    def natural_key(self):
+        return (self.isbn,)
 
     def get_absolute_url(self):
         return reverse('catalog:book_detail', kwargs={'pk': self.pk})
