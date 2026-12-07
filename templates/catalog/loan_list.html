@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}All loans · Library{% endblock %}
+
+{% block content %}
+  <h1>Books on loan</h1>
+
+  {% if loans %}
+    <table>
+      <thead>
+        <tr>
+          <th>Book</th>
+          <th>Borrower</th>
+          <th>Borrowed</th>
+          <th>Due</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for loan in loans %}
+          <tr>
+            <td><a href="{{ loan.book.get_absolute_url }}">{{ loan.book.title }}</a></td>
+            <td>{{ loan.borrower.get_full_name|default:loan.borrower.get_username }}</td>
+            <td>{{ loan.borrowed_at|date:"j M Y" }}</td>
+            <td>{{ loan.due_date|date:"j M Y" }}{% if loan.is_overdue %} <strong>(overdue)</strong>{% endif %}</td>
+            <td>
+              {% if perms.catalog.change_loan %}
+                <form method="post" action="{% url 'catalog:loan_return' loan.pk %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit">Check in</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% include "includes/pagination.html" %}
+  {% else %}
+    <p class="muted">No books are on loan.</p>
+  {% endif %}
+{% endblock %}

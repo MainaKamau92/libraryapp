@@ -4,7 +4,11 @@
 
 {% block content %}
   <h1>Delete “{{ object.title }}”?</h1>
-  <p>This removes the book from the catalogue. It cannot be undone.</p>
+  {% if copies_on_loan %}
+    <p>{{ copies_on_loan }} cop{{ copies_on_loan|pluralize:"y,ies" }} of this book {{ copies_on_loan|pluralize:"is,are" }} on loan. Check {{ copies_on_loan|pluralize:"it,them" }} in before deleting the book.</p>
+  {% else %}
+    <p>This removes the book and its loan history from the catalogue. It cannot be undone.</p>
+  {% endif %}
 
   <form method="post">
     {% csrf_token %}

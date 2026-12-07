@@ -19,6 +19,7 @@
           <th>Author</th>
           <th>Year</th>
           <th>ISBN</th>
+          <th>Available</th>
         </tr>
       </thead>
       <tbody>
@@ -28,6 +29,7 @@
             <td>{{ book.author }}</td>
             <td>{{ book.publication_year|default:"" }}</td>
             <td>{{ book.isbn }}</td>
+            <td>{{ book.available }} of {{ book.copies }}</td>
           </tr>
         {% endfor %}
       </tbody>
