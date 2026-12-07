@@ -3,40 +3,56 @@
 {% block title %}Books · Library{% endblock %}
 
 {% block content %}
-  <h1>Books</h1>
-
-  {% if user.is_librarian and perms.catalog.add_book %}
-    <div class="actions">
-      <a class="button" href="{% url 'catalog:book_create' %}">Add a book</a>
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1>Books</h1>
+      {% if paginator.count %}
+        <p class="mt-1 text-sm text-zinc-500">{{ paginator.count }} title{{ paginator.count|pluralize }} in the catalogue</p>
+      {% endif %}
     </div>
-  {% endif %}
+    {% if user.is_librarian and perms.catalog.add_book %}
+      <a class="btn btn-primary" href="{% url 'catalog:book_create' %}">Add a book</a>
+    {% endif %}
+  </div>
 
   {% if book_list %}
-    <table>
-      <thead>
-        <tr>
-          <th>Title</th>
-          <th>Author</th>
-          <th>Year</th>
-          <th>ISBN</th>
-          <th>Available</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for book in book_list %}
+    <div class="card overflow-x-auto">
+      <table class="table">
+        <thead>
           <tr>
-            <td><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></td>
-            <td>{{ book.author }}</td>
-            <td>{{ book.publication_year|default:"" }}</td>
-            <td>{{ book.isbn }}</td>
-            <td>{{ book.available }} of {{ book.copies }}</td>
+            <th scope="col">Title</th>
+            <th scope="col" class="hidden md:table-cell">Year</th>
+            <th scope="col" class="hidden sm:table-cell">ISBN</th>
+            <th scope="col">Availability</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for book in book_list %}
+            <tr>
+              <td>
+                <a href="{{ book.get_absolute_url }}" class="font-medium no-underline hover:underline">{{ book.title }}</a>
+                <div class="text-zinc-500">{{ book.author }}</div>
+              </td>
+              <td class="hidden text-zinc-600 md:table-cell">{{ book.publication_year|default:"–" }}</td>
+              <td class="hidden font-mono text-xs text-zinc-600 sm:table-cell">{{ book.isbn }}</td>
+              <td>{% include "catalog/includes/availability.html" %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
     {% include "includes/pagination.html" %}
   {% else %}
-    <p class="muted">There are no books in the catalogue yet.</p>
+    <div class="card px-6 py-12 text-center">
+      <p class="font-medium">No books yet</p>
+      <p class="mt-1 text-sm text-zinc-500">
+        {% if user.is_librarian and perms.catalog.add_book %}
+          Add the first book to start the catalogue.
+        {% else %}
+          Books will appear here once a librarian adds them.
+        {% endif %}
+      </p>
+    </div>
   {% endif %}
 {% endblock %}

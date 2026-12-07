@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Not allowed · Library{% endblock %}
+
+{% block content %}
+  <div class="mx-auto max-w-md py-12 text-center">
+    <p class="eyebrow">403</p>
+    <h1 class="mt-2">You don't have access to this page</h1>
+    <p class="mt-2 text-sm text-zinc-500">It's only available to librarians, or to the person it belongs to.</p>
+    <a href="{% url 'home' %}" class="btn btn-secondary mt-6">Go to the home page</a>
+  </div>
+{% endblock %}

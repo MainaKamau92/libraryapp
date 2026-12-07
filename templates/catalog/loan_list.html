@@ -3,42 +3,58 @@
 {% block title %}All loans · Library{% endblock %}
 
 {% block content %}
-  <h1>Books on loan</h1>
+  <div class="mb-6">
+    <h1>Books on loan</h1>
+    <p class="mt-1 text-sm text-zinc-500">
+      {% if paginator.count %}{{ paginator.count }} active loan{{ paginator.count|pluralize }}, soonest due first.{% else %}Every active loan in the library.{% endif %}
+    </p>
+  </div>
 
   {% if loans %}
-    <table>
-      <thead>
-        <tr>
-          <th>Book</th>
-          <th>Borrower</th>
-          <th>Borrowed</th>
-          <th>Due</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for loan in loans %}
+    <div class="card overflow-x-auto">
+      <table class="table">
+        <thead>
           <tr>
-            <td><a href="{{ loan.book.get_absolute_url }}">{{ loan.book.title }}</a></td>
-            <td>{{ loan.borrower.get_full_name|default:loan.borrower.get_username }}</td>
-            <td>{{ loan.borrowed_at|date:"j M Y" }}</td>
-            <td>{{ loan.due_date|date:"j M Y" }}{% if loan.is_overdue %} <strong>(overdue)</strong>{% endif %}</td>
-            <td>
-              {% if perms.catalog.change_loan %}
-                <form method="post" action="{% url 'catalog:loan_return' loan.pk %}" class="inline-form">
-                  {% csrf_token %}
-                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                  <button type="submit">Check in</button>
-                </form>
-              {% endif %}
-            </td>
+            <th scope="col">Book</th>
+            <th scope="col">Borrower</th>
+            <th scope="col" class="hidden sm:table-cell">Borrowed</th>
+            <th scope="col">Due</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for loan in loans %}
+            <tr>
+              <td><a href="{{ loan.book.get_absolute_url }}" class="font-medium no-underline hover:underline">{{ loan.book.title }}</a></td>
+              <td>
+                {{ loan.borrower.get_full_name|default:loan.borrower.get_username }}
+                {% if loan.borrower.get_full_name %}<div class="text-zinc-500">{{ loan.borrower.get_username }}</div>{% endif %}
+              </td>
+              <td class="hidden text-zinc-600 sm:table-cell">{{ loan.borrowed_at|date:"j M Y" }}</td>
+              <td>
+                <span class="whitespace-nowrap">{{ loan.due_date|date:"j M Y" }}</span>
+                {% if loan.is_overdue %}<span class="badge badge-overdue ml-1">Overdue</span>{% endif %}
+              </td>
+              <td class="text-right">
+                {% if perms.catalog.change_loan %}
+                  <form method="post" action="{% url 'catalog:loan_return' loan.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-secondary">Check in</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
     {% include "includes/pagination.html" %}
   {% else %}
-    <p class="muted">No books are on loan.</p>
+    <div class="card px-6 py-10 text-center">
+      <p class="font-medium">No books are on loan</p>
+      <p class="mt-1 text-sm text-zinc-500">Loans appear here as soon as someone borrows a book.</p>
+    </div>
   {% endif %}
 {% endblock %}

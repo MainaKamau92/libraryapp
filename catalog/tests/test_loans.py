@@ -122,7 +122,7 @@ class BorrowAndReturnViewTests(TestCase):
         self.assertRedirects(response, self.book.get_absolute_url())
         self.assertContains(response, 'You borrowed')
         self.assertContains(response, 'You have this book')
-        self.assertContains(response, '0 of 1')
+        self.assertContains(response, 'All 1 on loan')
 
     def test_borrowing_unavailable_book_shows_error(self):
         borrow_book(self.book, make_visitor('first'))
@@ -184,7 +184,7 @@ class LibrarianLoanViewTests(TestCase):
         self.client.force_login(make_librarian())
         response = self.client.get(self.url)
         self.assertContains(response, self.book.title)
-        self.assertContains(response, '(overdue)')
+        self.assertContains(response, '>Overdue</span>')
 
     def test_librarian_checks_in_a_loan_and_returns_to_list(self):
         self.client.force_login(make_librarian())

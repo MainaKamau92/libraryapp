@@ -211,7 +211,7 @@ class LibrarianBookManagementTests(TestCase):
             'isbn': book.isbn, 'title': '', 'author': 'Jane Austen', 'copies': 1,
         })
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '<h1>Edit book</h1>', html=True)
+        self.assertContains(response, '>Edit book</h1>')
 
     def test_librarian_can_delete_a_book(self):
         book = make_book()

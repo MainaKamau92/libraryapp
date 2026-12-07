@@ -1,0 +1,5 @@
+{% if book.available > 0 %}
+  <span class="badge badge-available">{{ book.available }} of {{ book.copies }} available</span>
+{% else %}
+  <span class="badge badge-unavailable">All {{ book.copies }} on loan</span>
+{% endif %}

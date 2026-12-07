@@ -1,7 +1,53 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h1>Library</h1>
-  <p>Welcome. This is the library's online catalogue.</p>
-  <p><a href="{% url 'catalog:book_list' %}">Browse the books</a></p>
+  <section class="mb-10">
+    <h1 class="text-3xl">Welcome to the library</h1>
+    <p class="mt-2 max-w-2xl text-zinc-600">
+      Browse the catalogue, borrow books and keep track of what you have on loan.
+      {% if book_count %}There {{ book_count|pluralize:"is,are" }} {{ book_count }} title{{ book_count|pluralize }} in the collection.{% endif %}
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="{% url 'catalog:book_list' %}" class="btn btn-primary">Browse books</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'catalog:my_loans' %}" class="btn btn-secondary">My loans</a>
+      {% else %}
+        <a href="{% url 'signup' %}" class="btn btn-secondary">Create an account</a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if recent_books %}
+    <section>
+      <div class="mb-4 flex items-baseline justify-between">
+        <h2>Recently added</h2>
+        <a href="{% url 'catalog:book_list' %}" class="text-sm">All books</a>
+      </div>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for book in recent_books %}
+          <li class="card flex flex-col p-5">
+            <a href="{{ book.get_absolute_url }}" class="font-medium no-underline hover:underline">{{ book.title }}</a>
+            <p class="mt-1 text-sm text-zinc-500">{{ book.author }}{% if book.publication_year %} · {{ book.publication_year }}{% endif %}</p>
+            {% if book.description %}
+              <p class="mt-3 line-clamp-3 text-sm text-zinc-600">{{ book.description }}</p>
+            {% endif %}
+            <div class="mt-auto pt-4">
+              {% include "catalog/includes/availability.html" %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if not user.is_authenticated %}
+    <section class="card mt-10 p-6">
+      <h2>How borrowing works</h2>
+      <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm text-zinc-600">
+        <li>Create a free account and log in.</li>
+        <li>Open a book and choose Borrow while a copy is available.</li>
+        <li>Return it from My loans before the due date shown there.</li>
+      </ol>
+    </section>
+  {% endif %}
 {% endblock %}

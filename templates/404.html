@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Not found · Library{% endblock %}
+
+{% block content %}
+  <div class="mx-auto max-w-md py-12 text-center">
+    <p class="eyebrow">404</p>
+    <h1 class="mt-2">Page not found</h1>
+    <p class="mt-2 text-sm text-zinc-500">The page may have moved, or the book may have been removed.</p>
+    <a href="{% url 'catalog:book_list' %}" class="btn btn-secondary mt-6">Browse books</a>
+  </div>
+{% endblock %}
