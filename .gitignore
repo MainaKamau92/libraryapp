@@ -1,1 +1,20 @@
+# Local Claude instructions
 CLAUDE.local.md
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+
+# Environment
+.env
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
