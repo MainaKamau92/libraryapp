@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -15,8 +16,11 @@ class LoanError(Exception):
 def borrow_book(book, user):
     """Lend a copy of ``book`` to ``user`` and return the new Loan."""
     with transaction.atomic():
-        # Lock the book row so two people can't take the last copy at once
-        # (a no-op on SQLite, which serialises writes anyway).
+        # Lock the borrower, then the book, so concurrent requests can't break
+        # the per-user limit or take the last copy twice. (select_for_update is
+        # a no-op on SQLite, which serialises writes anyway.) Always lock in
+        # this order to avoid deadlocks.
+        get_user_model().objects.select_for_update().get(pk=user.pk)
         book = Book.objects.select_for_update().get(pk=book.pk)
 
         if Loan.objects.active().filter(book=book, borrower=user).exists():

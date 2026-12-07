@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.formats import date_format
@@ -54,6 +55,20 @@ class BookUpdateView(LibrarianRequiredMixin, SuccessMessageMixin, UpdateView):
     permission_required = 'catalog.change_book'
     success_message = '"%(title)s" was updated.'
 
+    def form_valid(self, form):
+        # Re-check copies against loans with the book locked, so a borrow that
+        # lands after form validation can't leave more loans than copies.
+        with transaction.atomic():
+            Book.objects.select_for_update().get(pk=self.object.pk)
+            on_loan = self.object.copies_on_loan()
+            if form.cleaned_data['copies'] < on_loan:
+                form.add_error(
+                    'copies',
+                    f'{on_loan} copies are on loan, so the library must hold at least {on_loan}.',
+                )
+                return self.form_invalid(form)
+            return super().form_valid(form)
+
 
 class BookDeleteView(LibrarianRequiredMixin, SuccessMessageMixin, DeleteView):
     model = Book
@@ -67,13 +82,16 @@ class BookDeleteView(LibrarianRequiredMixin, SuccessMessageMixin, DeleteView):
         return context
 
     def form_valid(self, form):
-        if self.object.copies_on_loan():
-            messages.error(
-                self.request,
-                'This book has copies on loan. Check them in before deleting the book.',
-            )
-            return redirect(self.object)
-        return super().form_valid(form)
+        # Lock the book so a borrow can't slip in between the check and the delete.
+        with transaction.atomic():
+            Book.objects.select_for_update().get(pk=self.object.pk)
+            if self.object.copies_on_loan():
+                messages.error(
+                    self.request,
+                    'This book has copies on loan. Check them in before deleting the book.',
+                )
+                return redirect(self.object)
+            return super().form_valid(form)
 
 
 class BorrowBookView(LoginRequiredMixin, View):
@@ -140,6 +158,13 @@ class LoanListView(LibrarianRequiredMixin, ListView):
     template_name = 'catalog/loan_list.html'
     context_object_name = 'loans'
     paginate_by = 50
+
+    def paginate_queryset(self, queryset, page_size):
+        # After checking in the only loan on the last page, fall back to the
+        # new last page instead of a 404.
+        paginator = self.get_paginator(queryset, page_size)
+        page = paginator.get_page(self.request.GET.get(self.page_kwarg))
+        return paginator, page, page.object_list, page.has_other_pages()
 
     def get_queryset(self):
         return (
