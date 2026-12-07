@@ -1,0 +1,184 @@
+[
+  {
+    "model": "catalog.book",
+    "pk": 1,
+    "fields": {
+      "isbn": "9780060935467",
+      "title": "To Kill a Mockingbird",
+      "author": "Harper Lee",
+      "publication_year": 1960,
+      "copies": 3,
+      "description": "Scout Finch grows up in a small Alabama town while her father, a lawyer, defends a Black man wrongly accused of a crime.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 2,
+    "fields": {
+      "isbn": "9780451524935",
+      "title": "1984",
+      "author": "George Orwell",
+      "publication_year": 1949,
+      "copies": 3,
+      "description": "Winston Smith works for a totalitarian state that rewrites history and watches its citizens, and begins to quietly rebel.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 3,
+    "fields": {
+      "isbn": "9780141439471",
+      "title": "Frankenstein",
+      "author": "Mary Shelley",
+      "publication_year": 1818,
+      "copies": 2,
+      "description": "A young scientist creates a living being and then abandons it, with consequences for both of them.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 4,
+    "fields": {
+      "isbn": "9780141439518",
+      "title": "Pride and Prejudice",
+      "author": "Jane Austen",
+      "publication_year": 1813,
+      "copies": 2,
+      "description": "Elizabeth Bennet and Mr Darcy misjudge each other in a story about marriage, money and class in Regency England.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 5,
+    "fields": {
+      "isbn": "9780141441146",
+      "title": "Jane Eyre",
+      "author": "Charlotte Brontë",
+      "publication_year": 1847,
+      "copies": 2,
+      "description": "An orphaned governess finds work at Thornfield Hall and falls in love with its secretive owner.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 6,
+    "fields": {
+      "isbn": "9780141439556",
+      "title": "Wuthering Heights",
+      "author": "Emily Brontë",
+      "publication_year": 1847,
+      "copies": 1,
+      "description": "The passionate and destructive relationship between Heathcliff and Catherine Earnshaw on the Yorkshire moors.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 7,
+    "fields": {
+      "isbn": "9780141439563",
+      "title": "Great Expectations",
+      "author": "Charles Dickens",
+      "publication_year": 1861,
+      "copies": 2,
+      "description": "Pip, an orphan, receives a fortune from an unknown benefactor and moves to London to become a gentleman.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 8,
+    "fields": {
+      "isbn": "9780142437247",
+      "title": "Moby-Dick",
+      "author": "Herman Melville",
+      "publication_year": 1851,
+      "copies": 1,
+      "description": "Ishmael signs on to the whaling ship Pequod, whose captain is set on hunting down the white whale that took his leg.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 9,
+    "fields": {
+      "isbn": "9780141439846",
+      "title": "Dracula",
+      "author": "Bram Stoker",
+      "publication_year": 1897,
+      "copies": 2,
+      "description": "Told through letters and diaries, a group of friends try to stop a Transylvanian count who has come to England.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 10,
+    "fields": {
+      "isbn": "9780140268867",
+      "title": "The Odyssey",
+      "author": "Homer",
+      "publication_year": null,
+      "copies": 1,
+      "description": "Odysseus spends ten years trying to get home after the Trojan War. Translated by Robert Fagles.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 11,
+    "fields": {
+      "isbn": "9780385474542",
+      "title": "Things Fall Apart",
+      "author": "Chinua Achebe",
+      "publication_year": 1958,
+      "copies": 3,
+      "description": "Okonkwo, a respected Igbo leader, sees his community change with the arrival of British colonial rule and missionaries.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 12,
+    "fields": {
+      "isbn": "9780743273565",
+      "title": "The Great Gatsby",
+      "author": "F. Scott Fitzgerald",
+      "publication_year": 1925,
+      "copies": 2,
+      "description": "Nick Carraway observes his wealthy neighbour Jay Gatsby and his pursuit of Daisy Buchanan on Long Island.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 13,
+    "fields": {
+      "isbn": "9780143039433",
+      "title": "The Grapes of Wrath",
+      "author": "John Steinbeck",
+      "publication_year": 1939,
+      "copies": 1,
+      "description": "The Joad family leave Oklahoma during the Dust Bowl and travel to California looking for work.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  }
+]
