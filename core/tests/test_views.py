@@ -21,15 +21,16 @@ class HomePageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'Recently added')
 
-    def test_anonymous_users_are_invited_to_sign_up(self):
+    def test_anonymous_users_get_a_single_sign_up_link(self):
+        # The header's Sign up button is the only one; the page doesn't repeat it.
         response = self.client.get(reverse('home'))
-        self.assertContains(response, 'Create an account')
+        self.assertContains(response, f'href="{reverse("signup")}"', count=1)
 
     def test_signed_in_users_get_my_loans_link(self):
         self.client.force_login(User.objects.create_user('reader'))
         response = self.client.get(reverse('home'))
         self.assertContains(response, reverse('catalog:my_loans'))
-        self.assertNotContains(response, 'Create an account')
+        self.assertNotContains(response, f'href="{reverse("signup")}"')
 
 
 class FormRenderingTests(TestCase):
