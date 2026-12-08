@@ -1,4 +1,4 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from catalog import search
 from catalog.models import Book
@@ -15,6 +15,8 @@ class Command(BaseCommand):
         parser.add_argument('--limit', type=int, default=10, help='How many results to show (default 10).')
 
     def handle(self, *args, query, limit, **options):
+        if limit < 1:
+            raise CommandError('--limit must be 1 or more.')
         self.stdout.write(
             f'Settings: WHOLE_TITLE_WEIGHT={search.WHOLE_TITLE_WEIGHT} '
             f'MIN_SIMILARITY={search.MIN_SIMILARITY} '
