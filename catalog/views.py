@@ -20,14 +20,25 @@ from django.views.generic import (
 from .forms import BookForm
 from .mixins import LibrarianRequiredMixin
 from .models import Book, Loan
+from .search import ranked_books
 from .services import LoanError, borrow_book, return_loan
 
 
 class BookListView(ListView):
+    """The catalogue, or ranked search results when ``?q=`` is given."""
+
     paginate_by = 20
 
     def get_queryset(self):
+        self.query = self.request.GET.get('q', '').strip()
+        if self.query:
+            return ranked_books(self.query)
         return Book.objects.with_availability()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['query'] = self.query
+        return context
 
 
 class BookDetailView(DetailView):

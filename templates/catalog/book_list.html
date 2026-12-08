@@ -6,7 +6,12 @@
   <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1>Books</h1>
-      {% if paginator.count %}
+      {% if query %}
+        <p class="mt-1 text-sm text-zinc-500">
+          {{ paginator.count }} result{{ paginator.count|pluralize }} for “{{ query }}”
+          · <a href="{% url 'catalog:book_list' %}">Clear search</a>
+        </p>
+      {% elif paginator.count %}
         <p class="mt-1 text-sm text-zinc-500">{{ paginator.count }} title{{ paginator.count|pluralize }} in the catalogue</p>
       {% endif %}
     </div>
@@ -14,6 +19,13 @@
       <a class="btn btn-primary" href="{% url 'catalog:book_create' %}">Add a book</a>
     {% endif %}
   </div>
+
+  <form method="get" action="{% url 'catalog:book_list' %}" role="search" class="mb-6 flex gap-2">
+    <label for="book-search" class="sr-only">Search by title or ISBN</label>
+    <input type="search" id="book-search" name="q" value="{{ query }}" class="input"
+           placeholder="Search by title or ISBN" autocomplete="off">
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
 
   {% if book_list %}
     <div class="card overflow-x-auto">
@@ -43,6 +55,12 @@
     </div>
 
     {% include "includes/pagination.html" %}
+  {% elif query %}
+    <div class="card px-6 py-12 text-center">
+      <p class="font-medium">No books match “{{ query }}”</p>
+      <p class="mt-1 text-sm text-zinc-500">Check the spelling, try fewer words, or search by ISBN.</p>
+      <a href="{% url 'catalog:book_list' %}" class="btn btn-secondary mt-4">Show all books</a>
+    </div>
   {% else %}
     <div class="card px-6 py-12 text-center">
       <p class="font-medium">No books yet</p>
