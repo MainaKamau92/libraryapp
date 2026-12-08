@@ -15,6 +15,7 @@ Main pages:
 | --- | --- | --- |
 | Home | `/` | Everyone |
 | Books (paginated list) | `/books/` | Everyone |
+| Search books by title or ISBN | `/books/?q=...` | Everyone |
 | Book details, Borrow / Return | `/books/<id>/` | Everyone (borrowing needs an account) |
 | Sign up | `/accounts/signup/` | Everyone |
 | Log in | `/accounts/login/` | Everyone |
@@ -201,6 +202,38 @@ python manage.py test accounts
 python manage.py test catalog.tests.test_loans
 ```
 
+## Searching
+
+The search box on the Books page finds books by **ISBN** or **title**, and tolerates misspelled titles. Results are ranked in three tiers:
+
+1. **Exact ISBN.** An ISBN-13 or ISBN-10, with or without hyphens or spaces, returns that edition first.
+2. **Exact title.** A query equal to a book's full stored title (ignoring letter case and extra spaces) puts every edition with that title next.
+3. **Similar title.** Other titles follow, best match first. The score combines whole-title similarity with word-by-word similarity, so "Hmlet" still finds every *Hamlet* edition. Titles scoring below a cutoff are left out.
+
+The search uses only the Python standard library (`difflib`, `unicodedata`) and Django, and lives in `catalog/search.py`.
+
+### Tuning the ranking
+
+The settings at the top of `catalog/search.py` control the similar-title tier:
+
+| Setting | What it does |
+| --- | --- |
+| `WHOLE_TITLE_WEIGHT` | Share of the score from comparing whole titles. The rest comes from matching each word of the query to the closest word in the title. Lower values favour editions with longer titles, such as "Hamlet: Third Series". |
+| `MIN_SIMILARITY` | Cutoff below which similar titles are left out. Lower values find more misspellings but let in unrelated titles. |
+| `IGNORED_WORDS` | Common words, such as "the" and "of", that are ignored when matching words. |
+| `MAX_RESULTS` | Most results returned for one search. |
+
+To see how a search ranks, with each result's tier and score:
+
+```sh
+python manage.py search_books "Hmlet"
+python manage.py search_books "grate expectashuns" --limit 20
+```
+
+Change one setting, re-run the same handful of sample searches, and keep the change if they improve without letting in unrelated titles.
+
+The acceptance tests in `catalog/tests/test_search_acceptance.py` are kept separate from tuning. Don't change settings just to make one of them pass.
+
 ## Styling with Tailwind CSS
 
 Templates use [Tailwind CSS](https://tailwindcss.com) utility classes, plus a few shared component classes (`btn`, `btn-primary`, `btn-secondary`, `card`, `input`, `badge`, `table`, `alert`, `form`) defined in `core/tailwind/input.css`.
@@ -247,9 +280,11 @@ catalog/         Books and loans
   models.py        Book and Loan
   validators.py    ISBN checking and normalisation
   services.py      Borrowing and return rules
+  search.py        Ranked search by ISBN or title, and its tuning settings
+  management/      search_books command (shows ranked results for tuning)
   mixins.py        Librarian-only access for views
   fixtures/        sample_books.json (the 500 sample books)
-  tests/           Tests for books, loans, ISBNs and roles
+  tests/           Tests for books, loans, ISBNs, roles and search
 core/            Home page, form rendering and the tailwind command
   tailwind/        input.css: Tailwind source for the stylesheet
 db.sqlite3       SQLite database with the sample books (committed)
