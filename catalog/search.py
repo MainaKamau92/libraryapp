@@ -31,10 +31,10 @@ from .validators import is_valid_isbn10, is_valid_isbn13, isbn10_to_isbn13, norm
 # Share of a similar-title score that comes from comparing the whole query with
 # the whole title (0 to 1). The rest comes from matching each query word to
 # its closest word in the title.
-WHOLE_TITLE_WEIGHT = 0.5
+WHOLE_TITLE_WEIGHT = 0.3
 
 # Similar titles scoring below this (0 to 1) are left out of the results.
-MIN_SIMILARITY = 0.75
+MIN_SIMILARITY = 0.65
 
 # Words too common to tell titles apart. They are ignored when matching words,
 # unless the query has no other words.
