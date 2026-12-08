@@ -16,6 +16,10 @@ class HelperTests(TestCase):
     def test_fold_ignores_case_accents_and_punctuation(self):
         self.assertEqual(search.fold('  Les Misérables: Tome I! '), 'les miserables tome i')
 
+    def test_fold_keeps_letters_from_any_script(self):
+        self.assertEqual(search.fold('Мастер и Маргарита'), 'мастер и маргарита')
+        self.assertEqual(search.fold('Ørsted_Æble'), 'ørsted æble')
+
     def test_query_isbn_accepts_isbn13_isbn10_and_separators(self):
         for query in ['9780141439518', '978-0-14-143951-8', '0141439513', '0 14 143951 3']:
             with self.subTest(query=query):
@@ -76,13 +80,25 @@ class RankingTests(TestCase):
     def test_misspelling_finds_the_title(self):
         self.assertIn(self.exact_1.pk, self.ids('pride and prejudise')[:3])
 
-    def test_results_are_capped(self):
-        original = search.MAX_RESULTS
-        search.MAX_RESULTS = 1
-        try:
-            self.assertEqual(len(search.search('Pride and Prejudice')), 1)
-        finally:
-            search.MAX_RESULTS = original
+    def test_every_match_is_returned(self):
+        for i in range(120):
+            make_book(isbn=f'979{i:010d}', title=f'Pride and Prejudice {i:03d}', author='A')
+        self.assertEqual(len(search.search('Pride and Prejudice')), 123)
+
+    def test_long_queries_are_cut_before_scoring(self):
+        long_query = 'pride and prejudice ' + 'x' * 5000
+        with self.assertNumQueries(1):
+            matches = search.search(long_query)
+        self.assertEqual(matches, search.search(long_query[: search.MAX_QUERY_LENGTH]))
+
+    def test_exact_title_matches_decomposed_accents(self):
+        book = make_book(isbn='9781111111113', title='Les Misérables', author='Victor Hugo')
+        matches = search.search('Les Mise\u0301rables')
+        self.assertEqual((matches[0].book_id, matches[0].tier), (book.pk, search.EXACT_TITLE))
+
+    def test_non_latin_titles_can_be_found_by_similar_search(self):
+        book = make_book(isbn='9785170000003', title='Мастер и Маргарита', author='Булгаков')
+        self.assertIn(book.pk, self.ids('Мастер и Маргарта'))
 
     def test_ranked_books_keeps_ranking_order_and_availability(self):
         books = list(search.ranked_books('Pride and Prejudice'))
@@ -103,6 +119,7 @@ class SearchPageTests(TestCase):
     def test_book_list_has_a_search_box(self):
         response = self.client.get(self.url)
         self.assertContains(response, 'name="q"')
+        self.assertContains(response, 'maxlength="100"')
         self.assertContains(response, '2 titles in the catalogue')
 
     def test_search_shows_ranked_results_and_count(self):
@@ -162,6 +179,12 @@ class SearchBooksCommandTests(TestCase):
         self.assertIn('Settings: WHOLE_TITLE_WEIGHT=', output)
         self.assertIn('similar title', output)
         self.assertIn('Hamlet  [9780141439518]', output)
+
+    def test_limit_must_be_positive(self):
+        from django.core.management import CommandError
+
+        with self.assertRaises(CommandError):
+            call_command('search_books', 'Hmlet', '--limit', '0', stdout=StringIO())
 
     def test_no_results(self):
         out = StringIO()
