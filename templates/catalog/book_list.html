@@ -23,7 +23,7 @@
   <form method="get" action="{% url 'catalog:book_list' %}" role="search" class="mb-6 flex gap-2">
     <label for="book-search" class="sr-only">Search by title or ISBN</label>
     <input type="search" id="book-search" name="q" value="{{ query }}" class="input"
-           placeholder="Search by title or ISBN" autocomplete="off">
+           placeholder="Search by title or ISBN" autocomplete="off" maxlength="100">
     <button type="submit" class="btn btn-primary">Search</button>
   </form>
 

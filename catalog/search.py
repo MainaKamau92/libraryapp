@@ -40,8 +40,9 @@ MIN_SIMILARITY = 0.65
 # unless the query has no other words.
 IGNORED_WORDS = frozenset({'a', 'an', 'and', 'of', 'the'})
 
-# Most results returned for one query.
-MAX_RESULTS = 100
+# Longest query that is scored; anything beyond is ignored. Scoring time grows
+# with query length, so this keeps one request from tying up the server.
+MAX_QUERY_LENGTH = 100
 
 # ------------------------------------------------------------------------ tiers
 
@@ -74,7 +75,7 @@ def fold(text):
     """Lower-case, strip accents and punctuation, and collapse spaces."""
     text = unicodedata.normalize('NFKD', text)
     text = ''.join(ch for ch in text if not unicodedata.combining(ch)).casefold()
-    return ' '.join(re.findall(r'[a-z0-9]+', text))
+    return ' '.join(re.findall(r'[^\W_]+', text))
 
 
 def significant_words(folded):
@@ -112,15 +113,19 @@ def query_isbn(query):
 
 
 def title_key(text):
-    """Key for exact-title comparison: the full title, ignoring case and extra spaces."""
-    return ' '.join(text.split()).casefold()
+    """Key for exact-title comparison: the full title, ignoring case and extra spaces.
+
+    NFC normalisation makes accented letters typed in decomposed form (as some
+    keyboards and pasted text produce) equal to the stored precomposed form.
+    """
+    return ' '.join(unicodedata.normalize('NFC', text).split()).casefold()
 
 
 # ----------------------------------------------------------------------- search
 
 def search(query):
     """Rank books for ``query``. Returns a list of Match, best first."""
-    query = query.strip()
+    query = query.strip()[:MAX_QUERY_LENGTH].strip()
     if not query:
         return []
 
@@ -139,7 +144,7 @@ def search(query):
                 matches.append(Match(book_id, title, SIMILAR_TITLE, score))
 
     matches.sort(key=lambda match: match.sort_key)
-    return matches[:MAX_RESULTS]
+    return matches
 
 
 def ranked_books(query):

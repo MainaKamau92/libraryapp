@@ -221,7 +221,7 @@ The settings at the top of `catalog/search.py` control the similar-title tier:
 | `WHOLE_TITLE_WEIGHT` | Share of the score from comparing whole titles. The rest comes from matching each word of the query to the closest word in the title. Lower values favour editions with longer titles, such as "Hamlet: Third Series". |
 | `MIN_SIMILARITY` | Cutoff below which similar titles are left out. Lower values find more misspellings but let in unrelated titles. |
 | `IGNORED_WORDS` | Common words, such as "the" and "of", that are ignored when matching words. |
-| `MAX_RESULTS` | Most results returned for one search. |
+| `MAX_QUERY_LENGTH` | Longest query that is scored (100 characters). Longer queries are cut, so one request can't tie up the server. |
 
 To see how a search ranks, with each result's tier and score:
 
