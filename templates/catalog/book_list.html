@@ -20,11 +20,17 @@
     {% endif %}
   </div>
 
+  {# Sends a GET request to the Books page with the search term in the URL, laid out as a horizontal row. #}
   <form method="get" action="{% url 'catalog:book_list' %}" role="search" class="mb-6 flex gap-2">
+    {# Accessible label linked to the search input, visually hidden so only screen readers announce it. #}
     <label for="book-search" class="sr-only">Search by title or ISBN</label>
+    {# Search box whose value is submitted as ?q= and pre-filled with the current query. #}
     <input type="search" id="book-search" name="q" value="{{ query }}" class="input"
+           {# Shows hint text when empty, turns off browser autocomplete, and caps input at 100 characters. #}
            placeholder="Search by title or ISBN" autocomplete="off" maxlength="100">
+    {# Button that submits the search form. #}
     <button type="submit" class="btn btn-primary">Search</button>
+  {# Closes the search form. #}
   </form>
 
   {% if book_list %}
