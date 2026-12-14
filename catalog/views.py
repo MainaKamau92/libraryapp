@@ -20,14 +20,36 @@ from django.views.generic import (
 from .forms import BookForm
 from .mixins import LibrarianRequiredMixin
 from .models import Book, Loan
+from .search import ranked_books
 from .services import LoanError, borrow_book, return_loan
 
 
+# Lists books on the Books page, reusing Django's built-in ListView for paging and rendering.
 class BookListView(ListView):
+    """The catalogue, or ranked search results when ``?q=`` is given."""
+
+    # Show twenty books per page.
     paginate_by = 20
 
+    # Decides which books to display for this request.
     def get_queryset(self):
+        # Read the ?q= search parameter from the URL, defaulting to empty, and trim spaces.
+        self.query = self.request.GET.get('q', '').strip()
+        # If the user searched for something,
+        if self.query:
+            # return the matching books in ranked order.
+            return ranked_books(self.query)
+        # Otherwise, return the full catalogue with each book's availability count.
         return Book.objects.with_availability()
+
+    # Builds the dictionary of values passed to the template.
+    def get_context_data(self, **kwargs):
+        # Start with the default context from ListView (the book list and pagination info).
+        context = super().get_context_data(**kwargs)
+        # Pass the search query to the template so the search box and heading can display it.
+        context['query'] = self.query
+        # Hand the finished context dictionary back to Django to render the page.
+        return context
 
 
 class BookDetailView(DetailView):
